@@ -23,8 +23,9 @@ The script is idempotent and safe to run any number of times.
 2. Adds each user to the group
 3. Sets group ownership and write permissions on the Homebrew prefix
 4. Sets the setgid bit so new files inherit the group automatically
-5. Configures `git safe.directory` for each user (required for `brew update`)
-6. Adds `brew shellenv` to each user's shell config (`.zshrc`, `.bash_profile`, or `.profile`)
+5. Applies an inheritable ACL so new files stay group-writable
+6. Configures `git safe.directory` for each user (required for `brew update`)
+7. Adds `brew shellenv` to each user's shell config (`.zshrc`, `.bash_profile`, or `.profile`)
 
 ## Verify
 
@@ -36,7 +37,12 @@ brew doctor
 
 ## Maintenance
 
-The setgid bit ensures new files inherit the correct group, so this is typically a one-time setup. If permissions break after a major Homebrew upgrade, re-run the script.
+This is a one-time setup. The inheritable ACL keeps new files group-writable
+on its own, so you should not need to re-run the script to fix permissions.
+
+One case still needs a re-run: files _moved_ into the prefix from elsewhere do
+not inherit the ACL (macOS only applies inheritance to newly created files).
+After a migration or restore, run the script again to repair the tree.
 
 ## License
 

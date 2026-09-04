@@ -82,6 +82,11 @@ chmod -R g+w "$BREW_PREFIX"
 echo "Setting setgid bit on directories..."
 find "$BREW_PREFIX" -type d -exec chmod g+s {} +
 
+# Apply an inheritable ACL so the group keeps write access on files created later
+ACL_ENTRY="group:$GROUP_NAME allow list,add_file,search,add_subdirectory,delete_child,delete,readattr,writeattr,readextattr,writeextattr,readsecurity,file_inherit,directory_inherit"
+echo "Applying ACL for group '$GROUP_NAME'..."
+find "$BREW_PREFIX" ! -type l -exec chmod +a "$ACL_ENTRY" {} +
+
 # Configure git safe.directory for each user
 for user in "${USERS[@]}"; do
   home_dir=$(dscl . -read /Users/"$user" NFSHomeDirectory | awk '{print $2}')
